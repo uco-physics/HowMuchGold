@@ -1,0 +1,46 @@
+{
+  "title": "골드딕스",
+  "tagline": "금으로 측정하는 모든 가치",
+
+  "ticker_mg_jpy":  "금 1mg =",
+  "ticker_jpy_mg":  "¥1 =",
+  "ticker_mg_usd":  "금 1mg =",
+  "ticker_usd_mg":  "$1 =",
+  "ticker_unit_jpy": "엔",
+  "ticker_unit_usd": "달러",
+  "ticker_unit_mg":  "mg금",
+
+  "cat_metals":      "귀금속",
+  "cat_forex":       "통화",
+  "cat_crypto":      "암호화폐",
+  "cat_indices":     "주가지수",
+  "cat_bonds":       "채권",
+  "cat_stocks_us":   "미국 주식",
+  "cat_stocks_intl": "해외 주식",
+  "cat_commodities": "원자재",
+
+  "tf_label": "시간프레임",
+  "chart_type_line":   "라인",
+  "chart_type_candle": "캔들",
+  "perf_mode":         "변동률(%)",
+
+  "chart_yaxis_goldmg": "mg금",
+  "chart_yaxis_perf":   "% (기준=100)",
+
+  "calc_title":   "교차 자산 계산기",
+  "calc_from":    "자산 A",
+  "calc_to":      "자산 B",
+  "calc_amount":  "수량",
+  "calc_result":  "=",
+  "calc_swap":    "교환",
+  "calc_no_data": "데이터 없음",
+  "calc_via_gold": "금 기준",
+
+  "error_data_load":  "데이터 로드 실패. 연결을 확인하세요.",
+  "error_asset_load": "자산 데이터 로드 실패",
+
+  "footer_disclaimer": "데이터는 Yahoo Finance 및 CoinGecko에서 제공됩니다. 정보 제공 목적이며 투자 조언이 아닙니다.",
+  "footer_data_source": "데이터 출처",
+  "last_updated": "마지막 업데이트",
+  "loading": "로딩 중…"
+}

@@ -1,0 +1,46 @@
+{
+  "title": "GoldDigs",
+  "tagline": "All value, measured in gold",
+
+  "ticker_mg_jpy":  "Gold 1 mg =",
+  "ticker_jpy_mg":  "¥1 =",
+  "ticker_mg_usd":  "Gold 1 mg =",
+  "ticker_usd_mg":  "$1 =",
+  "ticker_unit_jpy": "JPY",
+  "ticker_unit_usd": "USD",
+  "ticker_unit_mg":  "mg Au",
+
+  "cat_metals":      "Metals",
+  "cat_forex":       "Currencies",
+  "cat_crypto":      "Crypto",
+  "cat_indices":     "Indices",
+  "cat_bonds":       "Bonds",
+  "cat_stocks_us":   "US Stocks",
+  "cat_stocks_intl": "Intl Stocks",
+  "cat_commodities": "Commodities",
+
+  "tf_label": "Timeframe",
+  "chart_type_line":   "Line",
+  "chart_type_candle": "Candle",
+  "perf_mode":         "% Change",
+
+  "chart_yaxis_goldmg": "mg Au",
+  "chart_yaxis_perf":   "% (rebased)",
+
+  "calc_title":   "Cross-Asset Calculator",
+  "calc_from":    "From",
+  "calc_to":      "To",
+  "calc_amount":  "Amount",
+  "calc_result":  "=",
+  "calc_swap":    "Swap assets",
+  "calc_no_data": "No data",
+  "calc_via_gold": "via gold",
+
+  "error_data_load":  "Failed to load data. Please check your connection.",
+  "error_asset_load": "Failed to load asset",
+
+  "footer_disclaimer": "Data is sourced from Yahoo Finance and CoinGecko. For informational purposes only. Not financial advice.",
+  "footer_data_source": "Data sources",
+  "last_updated": "Last updated",
+  "loading": "Loading…"
+}

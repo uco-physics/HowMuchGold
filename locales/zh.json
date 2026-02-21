@@ -1,0 +1,46 @@
+{
+  "title": "黄金挖掘",
+  "tagline": "以黄金衡量一切价值",
+
+  "ticker_mg_jpy":  "黄金1mg =",
+  "ticker_jpy_mg":  "¥1 =",
+  "ticker_mg_usd":  "黄金1mg =",
+  "ticker_usd_mg":  "$1 =",
+  "ticker_unit_jpy": "日元",
+  "ticker_unit_usd": "美元",
+  "ticker_unit_mg":  "mg金",
+
+  "cat_metals":      "贵金属",
+  "cat_forex":       "货币",
+  "cat_crypto":      "加密资产",
+  "cat_indices":     "股票指数",
+  "cat_bonds":       "债券",
+  "cat_stocks_us":   "美国股票",
+  "cat_stocks_intl": "国际股票",
+  "cat_commodities": "大宗商品",
+
+  "tf_label": "时间周期",
+  "chart_type_line":   "折线图",
+  "chart_type_candle": "K线图",
+  "perf_mode":         "涨跌幅(%)",
+
+  "chart_yaxis_goldmg": "mg黄金",
+  "chart_yaxis_perf":   "% (基准=100)",
+
+  "calc_title":   "跨资产换算计算器",
+  "calc_from":    "从",
+  "calc_to":      "换算为",
+  "calc_amount":  "数量",
+  "calc_result":  "=",
+  "calc_swap":    "交换",
+  "calc_no_data": "无数据",
+  "calc_via_gold": "通过黄金换算",
+
+  "error_data_load":  "数据加载失败，请检查网络连接。",
+  "error_asset_load": "资产数据加载失败",
+
+  "footer_disclaimer": "数据来源于Yahoo Finance和CoinGecko。仅供参考，非投资建议。",
+  "footer_data_source": "数据来源",
+  "last_updated": "最后更新",
+  "loading": "加载中…"
+}

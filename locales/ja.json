@@ -1,0 +1,46 @@
+{
+  "title": "ゴールドディグス",
+  "tagline": "すべての価値を、金で測る",
+
+  "ticker_mg_jpy":  "金1mg =",
+  "ticker_jpy_mg":  "¥1 =",
+  "ticker_mg_usd":  "金1mg =",
+  "ticker_usd_mg":  "$1 =",
+  "ticker_unit_jpy": "円",
+  "ticker_unit_usd": "ドル",
+  "ticker_unit_mg":  "mg金",
+
+  "cat_metals":      "貴金属",
+  "cat_forex":       "通貨",
+  "cat_crypto":      "暗号資産",
+  "cat_indices":     "株価指数",
+  "cat_bonds":       "国債・債券",
+  "cat_stocks_us":   "米国株",
+  "cat_stocks_intl": "海外株",
+  "cat_commodities": "コモディティ",
+
+  "tf_label": "時間足",
+  "chart_type_line":   "ライン",
+  "chart_type_candle": "ローソク",
+  "perf_mode":         "変化率(%)",
+
+  "chart_yaxis_goldmg": "mg金",
+  "chart_yaxis_perf":   "% (基準点=100)",
+
+  "calc_title":   "クロス換算計算機",
+  "calc_from":    "元の資産",
+  "calc_to":      "換算先",
+  "calc_amount":  "数量",
+  "calc_result":  "=",
+  "calc_swap":    "入替",
+  "calc_no_data": "データなし",
+  "calc_via_gold": "金換算で",
+
+  "error_data_load":  "データの取得に失敗しました。接続をご確認ください。",
+  "error_asset_load": "資産データの取得に失敗",
+
+  "footer_disclaimer": "データはYahoo FinanceおよびCoinGeckoより取得。情報提供のみを目的としており、投資助言ではありません。",
+  "footer_data_source": "データ提供元",
+  "last_updated": "最終更新",
+  "loading": "読み込み中…"
+}

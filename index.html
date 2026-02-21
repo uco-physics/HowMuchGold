@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GoldDigs — Real-time financial chart: every asset measured in gold milligrams." />
+  <meta name="theme-color" content="#080c18" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:title"       content="GoldDigs — All value, measured in gold" />
+  <meta property="og:description" content="Real-time multi-asset chart expressed in gold milligrams." />
+  <meta property="og:type"        content="website" />
+
+  <title>GoldDigs</title>
+
+  <!-- Fonts: Inter (UI) + JetBrains Mono (numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- TradingView Lightweight Charts v4 (standalone — no npm required) -->
+  <script src="https://unpkg.com/lightweight-charts@4.1.7/dist/lightweight-charts.standalone.production.js"></script>
+
+  <!-- App stylesheet -->
+  <link rel="stylesheet" href="./assets/css/main.css" />
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════════════════
+       LOADING OVERLAY
+       Shown while initial data is being fetched.
+  ══════════════════════════════════════════════════════ -->
+  <div id="loading-overlay" role="status" aria-live="polite">
+    <div class="spinner"></div>
+    <p class="loading-text" data-i18n="loading">Loading…</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       HEADER
+       · Sticky navigation with site title
+       · Gold price ticker (4 values)
+       · Language switcher + live clock
+  ══════════════════════════════════════════════════════ -->
+  <header class="site-header" role="banner">
+    <div class="app-wrapper">
+      <div class="header-inner">
+
+        <!-- Brand -->
+        <div class="site-title">
+          <span class="gold-icon" aria-hidden="true">⬡</span>
+          <h1 data-i18n="title">GoldDigs</h1>
+        </div>
+
+        <!-- Gold price ticker -->
+        <div class="ticker-row" aria-label="Gold price ticker">
+
+          <div class="ticker-item">
+            <span class="ticker-label" data-i18n="ticker_mg_jpy">Gold 1mg =</span>
+            <span class="ticker-value" id="ticker-mg-jpy">—</span>
+            <span class="ticker-label" data-i18n="ticker_unit_jpy">JPY</span>
+          </div>
+
+          <div class="ticker-item">
+            <span class="ticker-label" data-i18n="ticker_jpy_mg">¥1 =</span>
+            <span class="ticker-value" id="ticker-jpy-mg">—</span>
+            <span class="ticker-label" data-i18n="ticker_unit_mg">mg Au</span>
+          </div>
+
+          <div class="ticker-item">
+            <span class="ticker-label" data-i18n="ticker_mg_usd">Gold 1mg =</span>
+            <span class="ticker-value" id="ticker-mg-usd">—</span>
+            <span class="ticker-label" data-i18n="ticker_unit_usd">USD</span>
+          </div>
+
+          <div class="ticker-item">
+            <span class="ticker-label" data-i18n="ticker_usd_mg">$1 =</span>
+            <span class="ticker-value" id="ticker-usd-mg">—</span>
+            <span class="ticker-label" data-i18n="ticker_unit_mg">mg Au</span>
+          </div>
+
+        </div>
+
+        <!-- Language switcher + clock -->
+        <div class="header-controls">
+          <div id="lang-switcher" role="group" aria-label="Language selector"></div>
+          <time id="live-clock" aria-label="Current time">00:00:00</time>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════════════ -->
+  <main class="app-wrapper" role="main">
+
+    <!-- ── Asset Selector Panel ── -->
+    <section class="section-card" aria-label="Asset selector">
+      <div id="asset-selector">
+        <!-- Rendered by ui.js → buildAssetSelector() -->
+      </div>
+    </section>
+
+    <!-- ── Chart Section ── -->
+    <section class="chart-section" aria-label="Chart">
+
+      <div class="chart-header">
+        <span class="chart-title" id="chart-title">
+          <!-- Updated dynamically by app.js -->
+          <span data-i18n="chart_yaxis_goldmg">mg Au</span>
+        </span>
+
+        <!-- Toolbar: timeframe + chart controls -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+
+          <!-- Timeframe bar -->
+          <div id="timeframe-bar" role="group" aria-label="Timeframe selector"></div>
+
+          <!-- Chart-type toggle -->
+          <div class="toolbar-group">
+            <button id="btn-chart-line"   class="active" data-i18n="chart_type_line">Line</button>
+            <button id="btn-chart-candle"             data-i18n="chart_type_candle">Candle</button>
+          </div>
+
+          <!-- Perf mode toggle -->
+          <div class="toolbar-group">
+            <button id="btn-perf-mode" data-i18n="perf_mode">% Change</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TradingView chart mounts here -->
+      <div id="chart-container" role="img" aria-label="Financial chart"></div>
+
+    </section>
+
+    <!-- ── Cross-Asset Calculator ── -->
+    <section aria-label="Cross-asset calculator">
+      <div id="calculator-container">
+        <!-- Rendered by calculator.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="app-wrapper">
+      <div class="footer-inner">
+
+        <div class="footer-section">
+          <h3 data-i18n="footer_data_source">Data sources</h3>
+          <ul class="data-sources-list">
+            <li><a href="https://finance.yahoo.com" target="_blank" rel="noopener">Yahoo Finance</a> — Stocks, Forex, Futures</li>
+            <li><a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> — Cryptocurrency</li>
+          </ul>
+        </div>
+
+        <div class="footer-section">
+          <h3>GoldDigs</h3>
+          <p>
+            <a href="https://github.com" target="_blank" rel="noopener">GitHub</a> ·
+            <a href="./docs/ARCHITECTURE.md" target="_blank">Architecture docs</a>
+          </p>
+        </div>
+
+      </div>
+      <p class="footer-disclaimer" data-i18n="footer_disclaimer">
+        Data is sourced from Yahoo Finance and CoinGecko. For informational purposes only. Not financial advice.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════
+       APPLICATION BOOTSTRAP
+       ES module — loads config → api → normalize → chart →
+       calculator → ui → app (which calls boot() on DOMContentLoaded)
+  ══════════════════════════════════════════════════════ -->
+  <script type="module" src="./assets/js/app.js"></script>
+
+</body>
+</html>
