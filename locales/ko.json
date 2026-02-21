@@ -42,5 +42,8 @@
   "footer_disclaimer": "데이터는 Yahoo Finance 및 CoinGecko에서 제공됩니다. 정보 제공 목적이며 투자 조언이 아닙니다.",
   "footer_data_source": "데이터 출처",
   "last_updated": "마지막 업데이트",
-  "loading": "로딩 중…"
+  "loading": "로딩 중…",
+  "selected_label": "선택됨:",
+  "selected_none": "선택 없음",
+  "clear_all": "전체 해제"
 }

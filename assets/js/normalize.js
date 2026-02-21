@@ -228,20 +228,28 @@ export function liveGoldMg(assetId, quotes, goldPriceUSDPerOz) {
 // ─── Header ticker values ──────────────────────────────────────────────────────
 
 /**
- * Compute all four ticker values shown in the page header.
+ * Compute all ticker values shown in the page header.
+ * Returns null for any value that cannot be computed safely (zero divisor etc).
  * @param {number} goldUSDPerOz   Gold spot price in USD per troy oz
  * @param {number} usdJpyRate     USD/JPY rate (JPY per 1 USD)
- * @returns {{ goldMgToJpy: number, jpyToGoldMg: number, goldMgToUsd: number, usdToGoldMg: number }}
+ * @returns {{ goldMgToJpy: number|null, jpyToGoldMg: number|null, goldMgToUsd: number|null, usdToGoldMg: number|null, usdJpy: number|null }}
  */
 export function calcTickerValues(goldUSDPerOz, usdJpyRate) {
-  const goldUSDPerMg = goldUSDPerOz / TROY_OZ_TO_MG;
-  const goldJPYPerMg = goldUSDPerMg * usdJpyRate;
+  // numerator も 0 以下なら無効（APIが返してくる前の初期値 0 を弾く）
+  const safe = (numerator, denominator) =>
+    (numerator > 0 && denominator > 0 && isFinite(numerator / denominator))
+      ? numerator / denominator
+      : null;
+
+  const goldUSDPerMg = safe(goldUSDPerOz, TROY_OZ_TO_MG);
+  const goldJPYPerMg = goldUSDPerMg != null ? goldUSDPerMg * usdJpyRate : null;
 
   return {
-    goldMgToJpy:  goldJPYPerMg,           // 金1mg = X円
-    jpyToGoldMg:  1 / goldJPYPerMg,       // 1円 = Ymg金
-    goldMgToUsd:  goldUSDPerMg,           // 金1mg = $Z
-    usdToGoldMg:  1 / goldUSDPerMg,       // $1 = Wmg金
+    goldMgToJpy:  goldJPYPerMg,                          // 金1mg = X円
+    jpyToGoldMg:  goldJPYPerMg ? safe(1, goldJPYPerMg) : null, // 1円 = Ymg金
+    goldMgToUsd:  goldUSDPerMg,                          // 金1mg = $Z
+    usdToGoldMg:  goldUSDPerMg ? safe(1, goldUSDPerMg) : null, // $1 = Wmg金
+    usdJpy:       usdJpyRate > 0 ? usdJpyRate : null,   // USD/JPY rate
   };
 }
 

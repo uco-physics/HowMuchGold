@@ -42,5 +42,8 @@
   "footer_disclaimer": "Data is sourced from Yahoo Finance and CoinGecko. For informational purposes only. Not financial advice.",
   "footer_data_source": "Data sources",
   "last_updated": "Last updated",
-  "loading": "Loading…"
+  "loading": "Loading…",
+  "selected_label": "Selected:",
+  "selected_none": "None selected",
+  "clear_all": "Clear all"
 }

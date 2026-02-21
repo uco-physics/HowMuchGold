@@ -38,7 +38,7 @@ import { Calculator } from './calculator.js';
 import {
   buildAssetSelector, buildTimeframeSelector, buildLangSwitcher,
   updateTicker, setLoading, toast,
-  getSelectedAssets, getActiveTimeframeIdx,
+  getSelectedAssets, getActiveTimeframeIdx, refreshSelectedBar,
 } from './ui.js';
 import { initI18n, t } from './i18n.js';
 
@@ -147,12 +147,13 @@ function buildUI() {
   document.addEventListener('gd:assetToggle', async e => {
     const { assetId, selected } = e.detail;
     if (selected) {
-      _state.selectedIds.push(assetId);
+      if (!_state.selectedIds.includes(assetId)) _state.selectedIds.push(assetId);
     } else {
       _state.selectedIds = _state.selectedIds.filter(id => id !== assetId);
       _chart?.removeSeries(assetId);
       _state.assetHistory.delete(assetId);
     }
+    refreshSelectedBar();  // keep selected-bar in sync with state
     _updateCalcAssets();
 
     if (selected) {
@@ -174,25 +175,29 @@ function buildUI() {
 // ─── Toolbar wiring ────────────────────────────────────────────────────────────
 
 function _wireToolbar() {
-  // Chart type toggle
   const btnLine   = document.getElementById('btn-chart-line');
   const btnCandle = document.getElementById('btn-chart-candle');
   const btnPerf   = document.getElementById('btn-perf-mode');
 
+  // ── Chart type toggle
+  // IMPORTANT: call _chart.setChartType() — this updates the ChartManager's
+  // internal _chartType property (used in setSeries to decide candle vs line).
+  // The 'chart:typechange' event it fires will update _state and call _refreshChartSeries.
   btnLine?.addEventListener('click', () => {
+    if (_state.chartType === 'line') return;
     btnLine?.classList.add('active');
     btnCandle?.classList.remove('active');
-    _state.chartType = 'line';
-    _refreshChartSeries();
+    _chart?.setChartType('line');   // ← updates _chart._chartType + fires event
   });
 
   btnCandle?.addEventListener('click', () => {
+    if (_state.chartType === 'candle') return;
     btnCandle?.classList.add('active');
     btnLine?.classList.remove('active');
-    _state.chartType = 'candle';
-    _refreshChartSeries();
+    _chart?.setChartType('candle'); // ← updates _chart._chartType + fires event
   });
 
+  // ── Perf mode toggle (rebased-100 / gold-mg absolute)
   btnPerf?.addEventListener('click', () => {
     _state.perfMode = !_state.perfMode;
     _updatePerfBtn(_state.perfMode);

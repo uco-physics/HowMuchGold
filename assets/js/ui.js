@@ -84,13 +84,39 @@ export function buildLangSwitcher(container) {
 
 /**
  * Update the gold ticker row in the header.
- * @param {{ goldMgToJpy: number, jpyToGoldMg: number, goldMgToUsd: number, usdToGoldMg: number }} vals
+ *
+ * 設計原則: 単位はこの関数が値と一緒に文字列として出力する。
+ * HTML側に単位ラベルspanは一切置かない。これにより、どのバージョンの
+ * JSキャッシュが動いていても単位が二重になるバグが発生しない。
+ *
+ * @param {{ goldMgToJpy:number|null, jpyToGoldMg:number|null,
+ *           goldMgToUsd:number|null, usdToGoldMg:number|null, usdJpy:number|null }} vals
  */
 export function updateTicker(vals) {
-  _setText('#ticker-mg-jpy', _fmtJpy(vals.goldMgToJpy));
-  _setText('#ticker-jpy-mg', _fmtMg(vals.jpyToGoldMg));
-  _setText('#ticker-mg-usd', _fmtUsd(vals.goldMgToUsd));
-  _setText('#ticker-usd-mg', _fmtMg(vals.usdToGoldMg));
+  if (!vals) return;
+
+  /**
+   * @param {string}   id   - selector for the value element
+   * @param {number|null} v - raw value (null / 0 / Infinity → shows "—")
+   * @param {(v:number)=>string} fmt - formatter that returns a string WITH unit
+   */
+  const set = (id, v, fmt) => {
+    const el = document.querySelector(id);
+    if (!el) return;
+    const ok = v != null && typeof v === 'number' && isFinite(v) && v > 0;
+    el.textContent = ok ? fmt(v) : '—';
+  };
+
+  // 金1mg = ¥XXX.XX  （値 + 単位 = JS出力に含む）
+  set('#ticker-mg-jpy', vals.goldMgToJpy, v => '¥ ' + _numJpy(v));
+  // ¥1 = X.XXXX mg Au
+  set('#ticker-jpy-mg', vals.jpyToGoldMg, v => _numMg(v) + ' mg Au');
+  // 金1mg = $X.XXXXXX
+  set('#ticker-mg-usd', vals.goldMgToUsd, v => '$ ' + _numUsd(v));
+  // $1 = X.XXXX mg Au
+  set('#ticker-usd-mg', vals.usdToGoldMg, v => _numMg(v) + ' mg Au');
+  // USD/JPY = XXX.XX
+  set('#ticker-usd-jpy', vals.usdJpy,    v => _numJpy(v));
 }
 
 /**
@@ -133,10 +159,101 @@ export function getActiveTimeframeIdx() {
   return _activeTimeframe;
 }
 
+// ─── Selected assets bar ──────────────────────────────────────────────────────
+
+/** @type {HTMLElement|null} */
+let _selectedBar = null;
+
+/**
+ * Rebuild the "Selected: [chip ×] … [Clear all]" bar.
+ * Called whenever the selection changes.
+ * @param {HTMLElement} bar
+ */
+function _renderSelectedBar(bar) {
+  bar.innerHTML = '';
+
+  const label = document.createElement('span');
+  label.className   = 'sel-bar-label';
+  label.textContent = t('selected_label') || 'Selected:';
+  bar.appendChild(label);
+
+  const chips = document.createElement('div');
+  chips.className = 'sel-bar-chips';
+
+  if (_selectedAssets.size === 0) {
+    const empty = document.createElement('span');
+    empty.className   = 'sel-bar-empty';
+    empty.textContent = t('selected_none') || 'None';
+    chips.appendChild(empty);
+  } else {
+    for (const id of _selectedAssets) {
+      const def  = ASSETS[id];
+      const chip = document.createElement('span');
+      chip.className = 'sel-chip';
+      chip.style.setProperty('--asset-color', def?.color ?? '#888');
+
+      const name = document.createElement('span');
+      name.className   = 'sel-chip-name';
+      name.textContent = def?.name ?? id;
+
+      const rm = document.createElement('button');
+      rm.className   = 'sel-chip-rm';
+      rm.textContent = '×';
+      rm.title       = `Remove ${def?.name ?? id}`;
+      rm.addEventListener('click', () => {
+        _selectedAssets.delete(id);
+        _renderSelectedBar(bar);
+        // Sync chip in category panel
+        const catChip = document.querySelector(`.asset-chip[data-id="${id}"]`);
+        catChip?.classList.remove('selected');
+        _emit('gd:assetToggle', { assetId: id, selected: false });
+      });
+
+      chip.appendChild(name);
+      chip.appendChild(rm);
+      chips.appendChild(chip);
+    }
+  }
+
+  bar.appendChild(chips);
+
+  // Clear all button (only if something is selected)
+  if (_selectedAssets.size > 0) {
+    const clearBtn = document.createElement('button');
+    clearBtn.className   = 'sel-clear-btn';
+    clearBtn.textContent = t('clear_all') || 'Clear all';
+    clearBtn.addEventListener('click', () => {
+      const toRemove = [..._selectedAssets];
+      _selectedAssets.clear();
+      _renderSelectedBar(bar);
+      // Sync chips in category panel
+      document.querySelectorAll('.asset-chip.selected').forEach(c => c.classList.remove('selected'));
+      for (const id of toRemove) {
+        _emit('gd:assetToggle', { assetId: id, selected: false });
+      }
+    });
+    bar.appendChild(clearBtn);
+  }
+}
+
+/**
+ * Call this after any selection change to keep the selected bar in sync.
+ */
+export function refreshSelectedBar() {
+  if (_selectedBar) _renderSelectedBar(_selectedBar);
+}
+
 // ─── Asset selector ────────────────────────────────────────────────────────────
 
 function _renderAssetSelector(container) {
   container.innerHTML = '';
+
+  // ── Selected assets bar
+  const selBar = document.createElement('div');
+  selBar.className = 'selected-bar';
+  _selectedBar = selBar;
+  _renderSelectedBar(selBar);
+  container.appendChild(selBar);
 
   // ── Category tabs
   const tabs = document.createElement('div');
@@ -206,6 +323,7 @@ function _renderChips(container) {
       }
 
       chip.classList.toggle('selected', isNowSelected);
+      if (_selectedBar) _renderSelectedBar(_selectedBar); // keep bar in sync
       _emit('gd:assetToggle', { assetId: def.id, selected: isNowSelected });
     });
 
@@ -258,25 +376,25 @@ function _getOrCreateToastContainer() {
   return el;
 }
 
-// ─── Number formatters for the ticker ─────────────────────────────────────────
+// ─── Number-only formatters (単位なし・数値のみ) ──────────────────────────────
+// updateTicker が呼び出す。単位文字列は updateTicker 側で付与する。
+// 全関数: v が正の有限数であることを前提とする（updateTicker の set() がガード済み）。
 
-/** Format JPY price (always show ≥1 decimal) */
-function _fmtJpy(v) {
-  if (v == null || isNaN(v)) return '—';
-  if (v >= 1)   return v.toLocaleString('ja-JP', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return v.toFixed(6);
+/** JPY 表示: 1以上はカンマ区切り小数2桁、小さければ有効桁数6桁 */
+function _numJpy(v) {
+  if (v >= 0.01) return v.toLocaleString('ja-JP', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return v.toExponential(4);
 }
 
-/** Format USD price */
-function _fmtUsd(v) {
-  if (v == null || isNaN(v)) return '—';
-  if (v >= 1)   return '$' + v.toFixed(4);
-  return '$' + v.toFixed(8);
+/** USD 表示 */
+function _numUsd(v) {
+  if (v >= 0.0001) return v.toFixed(6);
+  return v.toExponential(4);
 }
 
-/** Format mg values */
-function _fmtMg(v) {
-  if (v == null || isNaN(v)) return '—';
-  if (v >= 1)   return v.toFixed(4) + ' mg';
-  return v.toExponential(4) + ' mg';
+/** mg Au 表示 */
+function _numMg(v) {
+  if (v >= 1)      return v.toFixed(4);
+  if (v >= 0.0001) return v.toFixed(6);
+  return v.toExponential(4);
 }

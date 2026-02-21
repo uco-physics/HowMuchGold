@@ -52,31 +52,34 @@
           <h1 data-i18n="title">GoldDigs</h1>
         </div>
 
-        <!-- Gold price ticker -->
+        <!-- Gold price ticker
+             単位はJavaScriptが値と一緒に出力するため、HTML側に単位ラベルspanは置かない。
+             これによりJS新旧どちらのキャッシュが動いても単位が二重になるバグを防ぐ。 -->
         <div class="ticker-row" aria-label="Gold price ticker">
 
           <div class="ticker-item">
-            <span class="ticker-label" data-i18n="ticker_mg_jpy">Gold 1mg =</span>
+            <span class="ticker-label">金1mg</span>
             <span class="ticker-value" id="ticker-mg-jpy">—</span>
-            <span class="ticker-label" data-i18n="ticker_unit_jpy">JPY</span>
           </div>
 
           <div class="ticker-item">
-            <span class="ticker-label" data-i18n="ticker_jpy_mg">¥1 =</span>
+            <span class="ticker-label">¥1</span>
             <span class="ticker-value" id="ticker-jpy-mg">—</span>
-            <span class="ticker-label" data-i18n="ticker_unit_mg">mg Au</span>
           </div>
 
           <div class="ticker-item">
-            <span class="ticker-label" data-i18n="ticker_mg_usd">Gold 1mg =</span>
+            <span class="ticker-label">金1mg</span>
             <span class="ticker-value" id="ticker-mg-usd">—</span>
-            <span class="ticker-label" data-i18n="ticker_unit_usd">USD</span>
           </div>
 
           <div class="ticker-item">
-            <span class="ticker-label" data-i18n="ticker_usd_mg">$1 =</span>
+            <span class="ticker-label">$1</span>
             <span class="ticker-value" id="ticker-usd-mg">—</span>
-            <span class="ticker-label" data-i18n="ticker_unit_mg">mg Au</span>
+          </div>
+
+          <div class="ticker-item ticker-item--accent">
+            <span class="ticker-label">USD/JPY</span>
+            <span class="ticker-value" id="ticker-usd-jpy">—</span>
           </div>
 
         </div>
@@ -181,7 +184,8 @@
        ES module — loads config → api → normalize → chart →
        calculator → ui → app (which calls boot() on DOMContentLoaded)
   ══════════════════════════════════════════════════════ -->
-  <script type="module" src="./assets/js/app.js"></script>
+  <!-- ?v=3 はブラウザキャッシュ破壊用。更新時はインクリメントする -->
+  <script type="module" src="./assets/js/app.js?v=3"></script>
 
 </body>
 </html>

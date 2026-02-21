@@ -57,18 +57,19 @@ async function _fetch(url, timeoutMs = API_CONFIG.timeoutMs) {
  * @returns {Promise<any>}
  */
 async function _fetchWithFallback(url) {
-  const attempts = [
-    url,
-    `${API_CONFIG.corsProxy}${encodeURIComponent(url)}`,
-    `${API_CONFIG.corsProxy2}${encodeURIComponent(url)}`,
-  ];
-
   let lastErr;
-  for (const attempt of attempts) {
+  for (const proxy of API_CONFIG.corsProxies) {
+    const attempt = proxy
+      ? `${proxy}${encodeURIComponent(url)}`
+      : url;
     try {
       const res  = await _fetch(attempt);
-      const json = await res.json();
-      return json;
+      // Guard against HTML error pages returned by proxies
+      const text = await res.text();
+      if (text.trimStart().startsWith('<')) {
+        throw new Error('Received HTML instead of JSON (proxy error page)');
+      }
+      return JSON.parse(text);
     } catch (err) {
       lastErr = err;
       // Try next proxy
@@ -130,25 +131,47 @@ async function _fetchYahooHistory(symbol, interval, range) {
 
 /**
  * Fetch current spot price(s) from Yahoo Finance v7 quote endpoint.
- * Returns a map of symbol → price.
+ * If v7 fails or returns empty, falls back to fetching recent chart data (v8).
  * @param {string[]} symbols
  * @returns {Promise<Map<string, number>>}
  */
 async function _fetchYahooQuotes(symbols) {
   if (symbols.length === 0) return new Map();
 
-  const url   = `${API_CONFIG.yahooQuote}?symbols=${symbols.map(encodeURIComponent).join(',')}`;
-  const json  = await _fetchWithFallback(url);
-  const items = json?.quoteResponse?.result ?? [];
-  const map   = new Map();
+  const map = new Map();
 
-  for (const item of items) {
-    const price =
-      item.regularMarketPrice ??
-      item.bid ??
-      item.ask;
-    if (price != null) map.set(item.symbol, price);
+  // ── Attempt 1: v7 batch quote (fast) ──────────────────────────────────────
+  try {
+    const url  = `${API_CONFIG.yahooQuote}?symbols=${symbols.map(encodeURIComponent).join(',')}`;
+    const json = await _fetchWithFallback(url);
+    const items = json?.quoteResponse?.result ?? [];
+
+    for (const item of items) {
+      const price = item.regularMarketPrice ?? item.bid ?? item.ask;
+      if (price != null && price > 0) map.set(item.symbol, price);
+    }
+
+    if (map.size >= symbols.length * 0.5) return map; // Good-enough result
+  } catch {
+    // Fall through to v8 chart fallback
   }
+
+  // ── Attempt 2: v8 chart endpoint (last close price, one-by-one) ───────────
+  // More reliable since v7 sometimes requires cookies/crumb authentication.
+  const missing = symbols.filter(s => !map.has(s));
+  if (missing.length === 0) return map;
+
+  await Promise.allSettled(missing.map(async sym => {
+    try {
+      const candles = await _fetchYahooHistory(sym, '1d', '5d');
+      if (candles.length > 0) {
+        map.set(sym, candles[candles.length - 1].close);
+      }
+    } catch {
+      // Skip this symbol
+    }
+  }));
+
   return map;
 }
 

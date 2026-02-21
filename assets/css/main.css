@@ -356,6 +356,89 @@ input, select {
   width:   12px;
 }
 
+/* ── Selected-assets bar ─────────────────────────────────────────────────── */
+.selected-bar {
+  display:     flex;
+  align-items: center;
+  gap:         var(--gap-sm);
+  flex-wrap:   wrap;
+  padding:     var(--gap-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--gap-sm);
+  min-height:  40px;
+}
+
+.sel-bar-label {
+  font-size:   11px;
+  font-weight: 600;
+  color:       var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.sel-bar-chips {
+  display:   flex;
+  flex-wrap: wrap;
+  gap:       var(--gap-xs);
+  flex:      1;
+}
+
+.sel-bar-empty {
+  font-size:  12px;
+  color:      var(--color-text-dim);
+  font-style: italic;
+}
+
+.sel-chip {
+  --asset-color: #888;
+  display:       flex;
+  align-items:   center;
+  gap:           4px;
+  padding:       3px 6px 3px 8px;
+  border-radius: 100px;
+  font-size:     11px;
+  font-weight:   500;
+  background:    color-mix(in srgb, var(--asset-color) 12%, var(--color-surface-2));
+  border:        1px solid color-mix(in srgb, var(--asset-color) 40%, transparent);
+  color:         var(--asset-color);
+}
+
+.sel-chip-name { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sel-chip-rm {
+  font-size:     13px;
+  line-height:   1;
+  padding:       0 2px;
+  border-radius: 50%;
+  color:         inherit;
+  opacity:       0.6;
+  transition:    var(--trans-fast);
+}
+.sel-chip-rm:hover { opacity: 1; background: rgba(255,255,255,.1); }
+
+.sel-clear-btn {
+  padding:       4px 10px;
+  border-radius: var(--radius-sm);
+  font-size:     11px;
+  font-weight:   500;
+  color:         var(--color-down);
+  background:    rgba(239,83,80,.08);
+  border:        1px solid rgba(239,83,80,.25);
+  transition:    var(--trans-fast);
+  flex-shrink:   0;
+}
+.sel-clear-btn:hover {
+  background: rgba(239,83,80,.18);
+  border-color: var(--color-down);
+}
+
+/* USD/JPY ticker accent */
+.ticker-item--accent {
+  border-color: var(--color-gold-dim);
+  background:   color-mix(in srgb, var(--color-gold) 5%, var(--color-surface-2));
+}
+
 /* ── 7. Timeframe bar ─────────────────────────────────────────────────────── */
 #timeframe-bar {
   display:  flex;

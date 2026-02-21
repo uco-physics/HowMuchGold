@@ -347,12 +347,14 @@ export const TIMEFRAMES = [
   { label: '1m',  interval: '1m',  range: '1d',  cgDays: '1'   },
   { label: '5m',  interval: '5m',  range: '5d',  cgDays: '1'   },
   { label: '15m', interval: '15m', range: '5d',  cgDays: '7'   },
-  { label: '30m', interval: '30m', range: '1mo', cgDays: '7'   },
+  { label: '30m', interval: '30m', range: '1mo', cgDays: '14'  },
   { label: '1H',  interval: '60m', range: '1mo', cgDays: '14'  },
-  { label: '4H',  interval: '4h',  range: '3mo', cgDays: '30'  },
-  { label: '1D',  interval: '1d',  range: '1y',  cgDays: '365' },
-  { label: '1W',  interval: '1wk', range: '5y',  cgDays: 'max' },
-  { label: '1M',  interval: '1mo', range: 'max', cgDays: 'max' },
+  { label: '4H',  interval: '4h',  range: '3mo', cgDays: '90'  },
+  { label: '1D',  interval: '1d',  range: '6mo', cgDays: '180' },
+  { label: '1W',  interval: '1wk', range: '2y',  cgDays: '365' },
+  { label: '1Y',  interval: '1d',  range: '1y',  cgDays: '365' }, // 1-year daily view
+  { label: '5Y',  interval: '1wk', range: '5y',  cgDays: 'max' },
+  { label: 'ALL', interval: '1mo', range: 'max', cgDays: 'max' },
 ];
 
 // ─── Categories ────────────────────────────────────────────────────────────────
@@ -406,22 +408,31 @@ export const FX_SYMBOLS = {
 
 export const API_CONFIG = {
   /**
-   * Yahoo Finance v8 chart endpoint.
-   * NOTE: This is an unofficial endpoint. For production, replace with a
-   * self-hosted CORS proxy or a licensed data provider.
+   * Yahoo Finance v8 chart endpoint (more CORS-reliable than v7).
+   * NOTE: Unofficial endpoint. For production use a licensed provider.
    */
   yahooBase:   'https://query1.finance.yahoo.com/v8/finance/chart',
   yahooQuote:  'https://query1.finance.yahoo.com/v7/finance/quote',
-  /** Fallback CORS proxy — prepend to full URL */
-  corsProxy:   'https://corsproxy.io/?url=',
-  /** Second-fallback proxy */
-  corsProxy2:  'https://api.allorigins.win/raw?url=',
+
+  /**
+   * CORS proxy fallback chain (tried in order).
+   * Add/reorder these if the top ones stop working.
+   */
+  corsProxies: [
+    '',                                            // 1. Direct (works if server sends CORS headers)
+    'https://corsproxy.io/?url=',                  // 2. corsproxy.io
+    'https://api.allorigins.win/raw?url=',         // 3. allorigins.win
+    'https://thingproxy.freeboard.io/fetch/',      // 4. thingproxy
+  ],
+
   /** CoinGecko public API (no key required, 30 req/min on free tier) */
   cgBase:      'https://api.coingecko.com/api/v3',
+
   /** Live-refresh interval (ms). Keep ≥ 30 000 to respect rate limits. */
   pollMs:      60_000,
-  /** Request timeout (ms) */
-  timeoutMs:   15_000,
+
+  /** Request timeout per attempt (ms) */
+  timeoutMs:   12_000,
 };
 
 // ─── Chart visual theme ────────────────────────────────────────────────────────
